@@ -48,14 +48,20 @@ if len(df_filtrado) == 0:
     st.stop()
 
 # Variable continua categorizada en la Parte 2 para el gráfico de violín
-limite_superior = max(30, int(df_filtrado['DistanceFromHome'].max()) + 1)
-df_filtrado['DistanceFromHome_Group'] = pd.cut(
-    df_filtrado['DistanceFromHome'],
-    bins=[0, 5, 15, limite_superior],
-    labels=['Cerca (1-5 km)', 'Media (6-15 km)', 'Lejos (>15 km)'],
-    include_lowest=True
-)
-
+orden_distancia = ['Cercano', 'Moderado', 'Distante', 'Muy Distante']
+try:
+    df['DistanceFromHome_Group'] = pd.qcut(
+        df['DistanceFromHome'],
+        q=4,
+        labels=orden_distancia,
+        duplicates='drop'
+    )
+except ValueError:
+    max_dist = max(30, int(df['DistanceFromHome'].max()) + 1)
+    df['DistanceFromHome_Group'] = pd.cut(
+        df['DistanceFromHome'],
+        bins=[0, 3, 8, 15, max_dist],
+        labels=orden_distancia,
 # Métricas
 st.header('Exploración de datos')
 col1, col2, col3 = st.columns(3)
@@ -113,6 +119,12 @@ fig1.tight_layout()
 st.pyplot(fig1)
 plt.close(fig1)
 
+st.markdown(
+    "**Conclusión:** La mayoría del personal viaja raramente (1.043 empleados en el total), seguida por quienes "
+    "viajan frecuentemente (277) y quienes no viajan (150), lo que refleja que los desplazamientos laborales "
+    "son ocasionales en la mayor parte de la plantilla."
+)
+
 # 2. Gráfico Scatter plot - Relación entre Nivel de Cargo e Ingreso Mensual
 fig2, ax2 = plt.subplots(figsize=(10, 6))
 sns.set_theme(style="whitegrid")
@@ -141,6 +153,11 @@ fig2.tight_layout()
 st.pyplot(fig2)
 plt.close(fig2)
 
+st.markdown(
+    "**Resumen:** El ingreso mensual sube de forma clara a mayor nivel de cargo (del nivel 1 al 5), con "
+    "variación salarial dentro de cada nivel. Las renuncias (rosado) se concentran principalmente en los "
+    "niveles 1 a 3, mientras que quienes permanecen (azul) se reparten en todos los niveles."
+)
 # 3. Gráfico de violín - Satisfacción laboral según Distancia al Trabajo y Rotación
 fig3, ax3 = plt.subplots(figsize=(10, 6))
 sns.set_theme(style="whitegrid")
@@ -172,6 +189,12 @@ if len(handles_v) >= 2:
 fig3.tight_layout()
 st.pyplot(fig3)
 plt.close(fig3)
+
+st.markdown(
+    "**Resumen:** La satisfacción laboral se concentra en los niveles 3 y 4 en todos los grupos de distancia, "
+    "sin cambios marcados solo por la distancia al hogar. Quienes permanecen suelen concentrarse más en "
+    "niveles 3 y 4, mientras que las salidas tienen mayor peso en niveles bajos como 1 y 3."
+)
 
 # 4. Gráfico combinado - Ingresos Mensuales, Experiencia Laboral, Antigüedad y Horas Extra
 fig4, ax4 = plt.subplots(figsize=(11, 7))
@@ -222,6 +245,12 @@ ax4.legend(
 fig4.tight_layout()
 st.pyplot(fig4)
 plt.close(fig4)
+
+st.markdown(
+    "**Resumen:** Los ingresos tienden a crecer junto con la experiencia total y la antigüedad en la "
+    "empresa, mientras que las horas extra aparecen tanto en perfiles de menor experiencia como en "
+    "trayectorias más largas, evidenciando dónde se combinan jornadas adicionales y compensación."
+)
 
 # Validación estadística (Prueba t de Welch de Tarea 3 - Parte 1)
 st.header('Validación estadística')
