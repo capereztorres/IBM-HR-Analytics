@@ -62,6 +62,9 @@ except ValueError:
         df['DistanceFromHome'],
         bins=[0, 3, 8, 15, max_dist],
         labels=orden_distancia,
+        include_lowest=True
+    )
+    
 # Métricas
 st.header('Exploración de datos')
 col1, col2, col3 = st.columns(3)
