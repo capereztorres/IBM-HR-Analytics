@@ -11,42 +11,43 @@ st.title('Análisis Exploratorio de Rotación y Desempeño Laboral (IBM HR Analy
 # Carga de datos
 df = pd.read_csv('IBM_HR_Analytics.csv')
 
-# Sidebar - Filtros interactivos (1 variable categórica con st.selectbox y 1 numérica con st.slider)
+# Sidebar - Filtros interactivos
 with st.sidebar:
     st.header('Filtros')
-    categoria = st.selectbox(
-        'Selecciona categoría (Departamento):',
-        df['Department'].dropna().unique()
-    )
+
+    opciones_rol = ['Todos'] + sorted(df['JobRole'].dropna().unique().tolist())
+    rol_sel = st.selectbox('Cargo (JobRole):', opciones_rol)
 
     min_ingreso = int(df['MonthlyIncome'].min())
     max_ingreso = int(df['MonthlyIncome'].max())
     rango_ingreso = st.slider(
-        'Selecciona rango de ingreso mensual (USD):',
+        'Ingreso mensual (USD):',
         min_value=min_ingreso,
         max_value=max_ingreso,
         value=(min_ingreso, max_ingreso),
         step=500
     )
 
-# Filtrado dinámico según los controles del sidebar
+# Filtrado dinámico según controles del sidebar
 df_filtrado = df[
-    (df['Department'] == categoria) &
     (df['MonthlyIncome'] >= rango_ingreso[0]) &
     (df['MonthlyIncome'] <= rango_ingreso[1])
 ].copy()
 
+if rol_sel != 'Todos':
+    df_filtrado = df_filtrado[df_filtrado['JobRole'] == rol_sel]
+
 st.caption(
-    f"Filtros activos -> Departamento: **{categoria}** | "
+    f"Filtros activos -> Cargo: **{rol_sel}** | "
     f"Ingreso mensual: **${rango_ingreso[0]:,} a ${rango_ingreso[1]:,} USD** | "
     f"Registros seleccionados: **{len(df_filtrado)}**"
 )
 
 if len(df_filtrado) == 0:
-    st.warning('No hay registros para los filtros seleccionados. Ajusta el departamento o amplía el rango de ingreso mensual.')
+    st.warning('No hay registros para la combinación de filtros seleccionada. Ajusta el cargo o amplía el rango de ingreso mensual.')
     st.stop()
 
-# Creación de variable categorizada en la Parte 2 sobre los datos filtrados
+# Variable continua categorizada en la Parte 2 para el gráfico de violín
 limite_superior = max(30, int(df_filtrado['DistanceFromHome'].max()) + 1)
 df_filtrado['DistanceFromHome_Group'] = pd.cut(
     df_filtrado['DistanceFromHome'],
