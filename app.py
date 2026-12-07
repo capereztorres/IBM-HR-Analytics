@@ -11,18 +11,14 @@ st.title('Análisis Exploratorio de Rotación y Desempeño Laboral (IBM HR Analy
 # Carga de datos
 df = pd.read_csv('IBM_HR_Analytics.csv')
 
-# Variable continua categorizada en la Parte 2 para el gráfico de violín
-df['DistanceFromHome_Group'] = pd.cut(
-    df['DistanceFromHome'],
-    bins=[0, 5, 15, 30],
-    labels=['Cerca (1-5 km)', 'Media (6-15 km)', 'Lejos (>15 km)'],
-    include_lowest=True
-)
-
-# Sidebar - Filtros
+# Sidebar - Filtros interactivos (1 variable categórica con st.selectbox y 1 numérica con st.slider)
 with st.sidebar:
     st.header('Filtros')
-    categoria = st.selectbox('Selecciona categoría:', df['Department'].unique())
+    categoria = st.selectbox(
+        'Selecciona categoría (Departamento):',
+        df['Department'].dropna().unique()
+    )
+
     min_ingreso = int(df['MonthlyIncome'].min())
     max_ingreso = int(df['MonthlyIncome'].max())
     rango_ingreso = st.slider(
@@ -33,15 +29,31 @@ with st.sidebar:
         step=500
     )
 
+# Filtrado dinámico según los controles del sidebar
 df_filtrado = df[
     (df['Department'] == categoria) &
     (df['MonthlyIncome'] >= rango_ingreso[0]) &
     (df['MonthlyIncome'] <= rango_ingreso[1])
-]
+].copy()
+
+st.caption(
+    f"Filtros activos -> Departamento: **{categoria}** | "
+    f"Ingreso mensual: **${rango_ingreso[0]:,} a ${rango_ingreso[1]:,} USD** | "
+    f"Registros seleccionados: **{len(df_filtrado)}**"
+)
 
 if len(df_filtrado) == 0:
-    st.warning('No hay registros para los filtros seleccionados. Amplía el rango de ingreso mensual.')
+    st.warning('No hay registros para los filtros seleccionados. Ajusta el departamento o amplía el rango de ingreso mensual.')
     st.stop()
+
+# Creación de variable categorizada en la Parte 2 sobre los datos filtrados
+limite_superior = max(30, int(df_filtrado['DistanceFromHome'].max()) + 1)
+df_filtrado['DistanceFromHome_Group'] = pd.cut(
+    df_filtrado['DistanceFromHome'],
+    bins=[0, 5, 15, limite_superior],
+    labels=['Cerca (1-5 km)', 'Media (6-15 km)', 'Lejos (>15 km)'],
+    include_lowest=True
+)
 
 # Métricas
 st.header('Exploración de datos')
