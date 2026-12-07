@@ -8,7 +8,7 @@ st.set_page_config(page_title='EDA Dashboard - IBM HR Analytics', layout='wide')
 st.title('Análisis Exploratorio de Rotación y Desempeño Laboral (IBM HR Analytics)')
 
 # Carga de datos
-df = pd.read_csv('WA_Fn-UseC_-HR-Employee-Attrition.csv')
+df = pd.read_csv('IBM_HR_Analytics.csv')
 
 # Creación de la variable categorizada usada en el gráfico de violín (Parte 2 y 3)
 df['DistanceFromHome_Group'] = pd.cut(
