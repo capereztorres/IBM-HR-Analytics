@@ -11,9 +11,27 @@ st.title('Análisis Exploratorio de Rotación y Desempeño Laboral (IBM HR Analy
 # Carga de datos
 df = pd.read_csv('IBM_HR_Analytics.csv')
 
+# Variable continua categorizada en la Parte 2 en 4 grupos (Cercano, Moderado, Distante, Muy Distante)
+orden_distancia = ['Cercano', 'Moderado', 'Distante', 'Muy Distante']
+try:
+    df['DistanceFromHome_Group'] = pd.qcut(
+        df['DistanceFromHome'],
+        q=4,
+        labels=orden_distancia,
+        duplicates='drop'
+    )
+except ValueError:
+    max_dist = max(30, int(df['DistanceFromHome'].max()) + 1)
+    df['DistanceFromHome_Group'] = pd.cut(
+        df['DistanceFromHome'],
+        bins=[0, 3, 8, 15, max_dist],
+        labels=orden_distancia,
+        include_lowest=True
+    )
+
 # Sidebar - Filtros interactivos
 with st.sidebar:
-    st.header('Filtros')
+    st.header('🔍 Filtros de exploración')
 
     opciones_rol = ['Todos'] + sorted(df['JobRole'].dropna().unique().tolist())
     rol_sel = st.selectbox('Cargo (JobRole):', opciones_rol)
@@ -46,24 +64,6 @@ st.caption(
 if len(df_filtrado) == 0:
     st.warning('No hay registros para la combinación de filtros seleccionada. Ajusta el cargo o amplía el rango de ingreso mensual.')
     st.stop()
-
-# Variable continua categorizada en la Parte 2 para el gráfico de violín
-orden_distancia = ['Cercano', 'Moderado', 'Distante', 'Muy Distante']
-try:
-    df['DistanceFromHome_Group'] = pd.qcut(
-        df['DistanceFromHome'],
-        q=4,
-        labels=orden_distancia,
-        duplicates='drop'
-    )
-except ValueError:
-    max_dist = max(30, int(df['DistanceFromHome'].max()) + 1)
-    df['DistanceFromHome_Group'] = pd.cut(
-        df['DistanceFromHome'],
-        bins=[0, 3, 8, 15, max_dist],
-        labels=orden_distancia,
-        include_lowest=True
-    )
     
 # Métricas
 st.header('Exploración de datos')
