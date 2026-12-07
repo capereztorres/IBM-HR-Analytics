@@ -1,8 +1,9 @@
+from pathlib import Path
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-from scipy import stats
+from scipy.stats import ttest_ind
 
 st.set_page_config(page_title='EDA Dashboard - IBM HR Analytics', layout='wide')
 st.title('Análisis Exploratorio de Rotación y Desempeño Laboral (IBM HR Analytics)')
@@ -10,7 +11,7 @@ st.title('Análisis Exploratorio de Rotación y Desempeño Laboral (IBM HR Analy
 # Carga de datos
 df = pd.read_csv('IBM_HR_Analytics.csv')
 
-# Creación de la variable categorizada usada en el gráfico de violín (Parte 2 y 3)
+# Variable continua categorizada en la Parte 2 para el gráfico de violín
 df['DistanceFromHome_Group'] = pd.cut(
     df['DistanceFromHome'],
     bins=[0, 5, 15, 30],
@@ -21,12 +22,11 @@ df['DistanceFromHome_Group'] = pd.cut(
 # Sidebar - Filtros
 with st.sidebar:
     st.header('Filtros')
-    departamento = st.selectbox('Selecciona departamento:', df['Department'].unique())
-    
+    categoria = st.selectbox('Selecciona categoría:', df['Department'].unique())
     min_ingreso = int(df['MonthlyIncome'].min())
     max_ingreso = int(df['MonthlyIncome'].max())
     rango_ingreso = st.slider(
-        'Rango de ingreso mensual (USD):',
+        'Selecciona rango de ingreso mensual (USD):',
         min_value=min_ingreso,
         max_value=max_ingreso,
         value=(min_ingreso, max_ingreso),
@@ -34,168 +34,243 @@ with st.sidebar:
     )
 
 df_filtrado = df[
-    (df['Department'] == departamento) &
+    (df['Department'] == categoria) &
     (df['MonthlyIncome'] >= rango_ingreso[0]) &
     (df['MonthlyIncome'] <= rango_ingreso[1])
 ]
 
 if len(df_filtrado) == 0:
-    st.warning('No hay registros para la combinación de filtros seleccionada. Amplía el rango salarial.')
+    st.warning('No hay registros para los filtros seleccionados. Amplía el rango de ingreso mensual.')
     st.stop()
 
 # Métricas
 st.header('Exploración de datos')
 col1, col2, col3 = st.columns(3)
 col1.metric('Registros', len(df_filtrado))
-col2.metric('Ingreso mensual promedio (USD)', f"${df_filtrado['MonthlyIncome'].mean():,.2f}")
+col2.metric('Media ingreso mensual (USD)', f"${df_filtrado['MonthlyIncome'].mean():,.2f}")
 col3.metric('Desviación estándar ingreso (USD)', f"${df_filtrado['MonthlyIncome'].std():,.2f}")
 
-st.dataframe(
-    df_filtrado[
-        ['EmployeeNumber', 'Department', 'JobRole', 'JobLevel', 'Attrition',
-         'Age', 'MonthlyIncome', 'OverTime', 'JobSatisfaction', 'BusinessTravel', 'YearsAtCompany']
-    ],
-    use_container_width=True
-)
+st.dataframe(df_filtrado, use_container_width=True)
 
 # Visualización
 st.header('Visualizaciones')
-sns.set_theme(style='whitegrid')
 
-col_g1, col_g2 = st.columns(2)
+# 1. Gráfico de Barras - Frecuencia de Viajes de Negocios
+fig1, ax1 = plt.subplots(figsize=(10, 6))
+sns.set_theme(style="whitegrid")
 
-# Gráfico 1: Barras de frecuencia de viajes de negocios (Parte 3)
-with col_g1:
-    fig1, ax1 = plt.subplots(figsize=(8, 5))
-    order_bt = df_filtrado['BusinessTravel'].value_counts().index
-    sns.countplot(
-        data=df_filtrado,
-        x='BusinessTravel',
-        order=order_bt,
-        hue='BusinessTravel',
-        legend=False,
-        palette='viridis',
-        ax=ax1
+order = df_filtrado['BusinessTravel'].value_counts().index
+sns.countplot(
+    data=df_filtrado,
+    x='BusinessTravel',
+    order=order,
+    hue='BusinessTravel',
+    legend=False,
+    palette='viridis',
+    ax=ax1
+)
+
+for p in ax1.patches:
+    if p.get_height() > 0:
+        ax1.annotate(
+            f'{int(p.get_height())}',
+            (p.get_x() + p.get_width() / 2., p.get_height()),
+            ha='center',
+            va='bottom',
+            fontsize=11,
+            color='black',
+            xytext=(0, 5),
+            textcoords='offset points'
+        )
+
+etiquetas_bt = {
+    'Travel_Rarely': 'Viaja Raramente',
+    'Travel_Frequently': 'Viaja Frecuentemente',
+    'Non-Travel': 'No Viaja'
+}
+ax1.set_xticks(range(len(order)))
+ax1.set_xticklabels([etiquetas_bt.get(c, str(c)) for c in order])
+ax1.bar_label(ax1.containers[0], padding=3)
+
+ax1.set_title('Distribución de la Frecuencia de Viajes de Negocios (BusinessTravel)', fontsize=14, fontweight='bold', pad=15)
+ax1.set_xlabel('Categoría de Viaje de Negocios', fontsize=12)
+ax1.set_ylabel('Cantidad de Empleados', fontsize=12)
+
+fig1.tight_layout()
+st.pyplot(fig1)
+plt.close(fig1)
+
+# 2. Gráfico Scatter plot - Relación entre Nivel de Cargo e Ingreso Mensual
+fig2, ax2 = plt.subplots(figsize=(10, 6))
+sns.set_theme(style="whitegrid")
+
+df_temp = df_filtrado.copy()
+df_temp['Rotación'] = df_temp['Attrition'].map({'Yes': 'Sí (Renuncia)', 'No': 'No (Permanencia)'})
+
+sns.scatterplot(
+    data=df_temp,
+    x='JobLevel',
+    y='MonthlyIncome',
+    hue='Rotación',
+    palette={'Sí (Renuncia)': '#ff5a5f', 'No (Permanencia)': '#1f4e79'},
+    alpha=0.7,
+    s=80,
+    edgecolor='w',
+    ax=ax2
+)
+
+ax2.set_title('Relación entre Nivel de Cargo e Ingreso Mensual', fontsize=14, fontweight='bold', pad=15)
+ax2.set_xlabel('Nivel del Cargo (JobLevel)', fontsize=12)
+ax2.set_ylabel('Ingreso Mensual en USD (MonthlyIncome)', fontsize=12)
+ax2.legend(title="Rotación Laboral", loc="upper left")
+
+fig2.tight_layout()
+st.pyplot(fig2)
+plt.close(fig2)
+
+# 3. Gráfico de violín - Satisfacción laboral según Distancia al Trabajo y Rotación
+fig3, ax3 = plt.subplots(figsize=(10, 6))
+sns.set_theme(style="whitegrid")
+
+sns.violinplot(
+    data=df_filtrado,
+    x='DistanceFromHome_Group',
+    y='JobSatisfaction',
+    hue='Attrition',
+    split=True,
+    palette={'Yes': '#7b1113', 'No': '#1f4e79'},
+    inner="quart",
+    ax=ax3
+)
+
+ax3.set_title('Distribución de satisfación laboral según la Distancia al Trabajo y Rotación', fontsize=13, fontweight='bold', pad=15)
+ax3.set_xlabel('Distancia al Trabajo (Categorizado)', fontsize=11)
+ax3.set_ylabel('Satisfacción laboral (JobSatisfaction)', fontsize=11)
+
+handles_v, _ = ax3.get_legend_handles_labels()
+if len(handles_v) >= 2:
+    ax3.legend(
+        handles_v[:2],
+        ['Sí', 'No'],
+        title='Rotación',
+        loc='upper right'
     )
-    for p in ax1.patches:
-        if p.get_height() > 0:
-            ax1.annotate(
-                f'{int(p.get_height())}',
-                (p.get_x() + p.get_width() / 2., p.get_height()),
-                ha='center',
-                va='bottom',
-                fontsize=10,
-                color='black',
-                xytext=(0, 4),
-                textcoords='offset points'
-            )
-    etiquetas_bt = {
-        'Travel_Rarely': 'Viaja Raramente',
-        'Travel_Frequently': 'Viaja Frecuentemente',
-        'Non-Travel': 'No Viaja'
-    }
-    ax1.set_xticks(range(len(order_bt)))
-    ax1.set_xticklabels([etiquetas_bt.get(c, str(c)) for c in order_bt])
-    ax1.set_title('Distribución de la Frecuencia de Viajes de Negocios', fontsize=12, fontweight='bold', pad=12)
-    ax1.set_xlabel('Categoría de Viaje de Negocios', fontsize=10)
-    ax1.set_ylabel('Cantidad de Empleados', fontsize=10)
-    fig1.tight_layout()
-    st.pyplot(fig1)
-    plt.close(fig1)
 
-# Gráfico 2: Dispersión Nivel de Cargo vs Ingreso Mensual (Parte 3 - 3.1.4)
-with col_g2:
-    fig2, ax2 = plt.subplots(figsize=(8, 5))
-    df_temp = df_filtrado.copy()
-    df_temp['Rotación'] = df_temp['Attrition'].map({'Yes': 'Sí (Renuncia)', 'No': 'No (Permanencia)'})
-    sns.scatterplot(
-        data=df_temp,
-        x='JobLevel',
-        y='MonthlyIncome',
-        hue='Rotación',
-        palette={'Sí (Renuncia)': '#ff5a5f', 'No (Permanencia)': '#1f4e79'},
-        alpha=0.7,
-        s=75,
-        edgecolor='w',
-        ax=ax2
+fig3.tight_layout()
+st.pyplot(fig3)
+plt.close(fig3)
+
+# 4. Gráfico combinado - Ingresos Mensuales, Experiencia Laboral, Antigüedad y Horas Extra
+fig4, ax4 = plt.subplots(figsize=(11, 7))
+sns.set_theme(style="whitegrid")
+
+sns.scatterplot(
+    data=df_filtrado,
+    x='TotalWorkingYears',
+    y='MonthlyIncome',
+    hue='OverTime',
+    size='YearsAtCompany',
+    sizes=(30, 250),
+    alpha=0.7,
+    palette={'Yes': '#7b1113', 'No': '#1f4e79'},
+    edgecolor='w',
+    ax=ax4
+)
+
+ax4.set_title('Relación entre Ingresos Mensuales, Experiencia Laboral, Antigüedad y Horas Extra', fontsize=13, fontweight='bold', pad=20)
+ax4.set_xlabel('Años Totales de Experiencia Laboral (TotalWorkingYears)', fontsize=11)
+ax4.set_ylabel('Ingresos Mensuales (MonthlyIncome)', fontsize=11)
+
+handles, labels = ax4.get_legend_handles_labels()
+
+labels_es = []
+for label in labels:
+    if label == 'OverTime':
+        labels_es.append('Horas Extra')
+    elif label == 'YearsAtCompany':
+        labels_es.append('Años en la Empresa')
+    elif label == 'Yes':
+        labels_es.append('Sí')
+    elif label == 'No':
+        labels_es.append('No')
+    else:
+        labels_es.append(label)
+
+ax4.legend(
+    handles=handles,
+    labels=labels_es,
+    title="Dimensiones",
+    loc="upper left",
+    bbox_to_anchor=(1.02, 1),
+    borderaxespad=0,
+    frameon=True
+)
+
+fig4.tight_layout()
+st.pyplot(fig4)
+plt.close(fig4)
+
+# Validación estadística (Prueba t de Welch de Tarea 3 - Parte 1)
+st.header('Validación estadística')
+
+grupo_yes_total = df[df['Attrition'] == 'Yes']['MonthlyIncome']
+grupo_no_total = df[df['Attrition'] == 'No']['MonthlyIncome']
+t_stat_total, p_val_total = ttest_ind(grupo_yes_total, grupo_no_total, equal_var=False)
+
+st.subheader('Resultado general de la Tarea 3 (Parte 1)')
+st.write(
+    f"**Media Rotación ('Yes'):** ${grupo_yes_total.mean():.2f} | "
+    f"**Media Permanencia ('No'):** ${grupo_no_total.mean():.2f} | "
+    f"**Estadístico t:** {t_stat_total:.4f} | "
+    f"**Valor p:** {p_val_total:.4e}"
+)
+st.write(
+    "Interpretación en lenguaje claro: En el conjunto general analizado, quienes permanecen en la empresa "
+    "registran un ingreso mensual promedio más alto ($6,832.74) que quienes presentan rotación ($4,787.09). "
+    "Esto muestra una diferencia clara asociada al nivel de ingresos, aunque no significa por sí solo que el "
+    "salario sea la causa única de la salida de los empleados."
+)
+
+st.subheader('Comparación según los filtros activos')
+grupo_yes_filt = df_filtrado[df_filtrado['Attrition'] == 'Yes']['MonthlyIncome']
+grupo_no_filt = df_filtrado[df_filtrado['Attrition'] == 'No']['MonthlyIncome']
+
+if len(grupo_yes_filt) >= 2 and len(grupo_no_filt) >= 2:
+    t_stat_filt, p_val_filt = ttest_ind(grupo_yes_filt, grupo_no_filt, equal_var=False)
+    st.write(
+        f"**Media Rotación (filtrado):** ${grupo_yes_filt.mean():.2f} | "
+        f"**Media Permanencia (filtrado):** ${grupo_no_filt.mean():.2f} | "
+        f"**Estadístico t:** {t_stat_filt:.4f} | "
+        f"**Valor p:** {p_val_filt:.4e}"
     )
-    ax2.set_title('Relación entre Nivel de Cargo e Ingreso Mensual', fontsize=12, fontweight='bold', pad=12)
-    ax2.set_xlabel('Nivel del Cargo (JobLevel)', fontsize=10)
-    ax2.set_ylabel('Ingreso Mensual en USD (MonthlyIncome)', fontsize=10)
-    ax2.legend(title='Rotación Laboral', loc='upper left')
-    fig2.tight_layout()
-    st.pyplot(fig2)
-    plt.close(fig2)
-
-col_g3, col_g4 = st.columns(2)
-
-# Gráfico 3: Violín Satisfacción según Distancia y Rotación (Parte 3 - 3.1.5)
-with col_g3:
-    fig3, ax3 = plt.subplots(figsize=(8, 5))
-    sns.violinplot(
-        data=df_filtrado,
-        x='DistanceFromHome_Group',
-        order=['Cerca (1-5 km)', 'Media (6-15 km)', 'Lejos (>15 km)'],
-        y='JobSatisfaction',
-        hue='Attrition',
-        hue_order=['Yes', 'No'],
-        split=True,
-        palette={'Yes': '#7b1113', 'No': '#1f4e79'},
-        inner='quart',
-        ax=ax3
+    if p_val_filt < 0.05:
+        st.write(
+            "Interpretación en lenguaje claro: Dentro de la selección filtrada actual también se observa una "
+            "diferencia clara en el ingreso mensual promedio entre quienes permanecen y quienes salen de la empresa."
+        )
+    else:
+        st.write(
+            "Interpretación en lenguaje claro: Dentro de este subgrupo filtrado los ingresos mensuales promedio "
+            "son más cercanos entre ambos grupos y no muestran una brecha tan marcada."
+        )
+else:
+    st.write(
+        "Amplía el rango de ingreso mensual en el panel lateral para contar con suficientes registros en ambos "
+        "grupos y calcular la comparación filtrada."
     )
-    ax3.set_title('Distribución de satisfacción laboral según Distancia y Rotación', fontsize=12, fontweight='bold', pad=12)
-    ax3.set_xlabel('Distancia al Trabajo (Categorizado)', fontsize=10)
-    ax3.set_ylabel('Satisfacción laboral (JobSatisfaction)', fontsize=10)
-    handles_v, _ = ax3.get_legend_handles_labels()
-    if len(handles_v) >= 2:
-        ax3.legend(handles_v[:2], ['Sí', 'No'], title='Rotación', loc='upper right')
-    fig3.tight_layout()
-    st.pyplot(fig3)
-    plt.close(fig3)
 
-# Gráfico 4: Gráfico combinado multivariable (Parte 3 - 3.1.8)
-with col_g4:
-    fig4, ax4 = plt.subplots(figsize=(8, 5))
-    sns.scatterplot(
-        data=df_filtrado,
-        x='TotalWorkingYears',
-        y='MonthlyIncome',
-        hue='OverTime',
-        size='YearsAtCompany',
-        sizes=(30, 220),
-        alpha=0.7,
-        palette={'Yes': '#7b1113', 'No': '#1f4e79'},
-        edgecolor='w',
-        ax=ax4
-    )
-    ax4.set_title('Relación entre Ingresos, Experiencia, Antigüedad y Horas Extra', fontsize=12, fontweight='bold', pad=12)
-    ax4.set_xlabel('Años Totales de Experiencia Laboral', fontsize=10)
-    ax4.set_ylabel('Ingresos Mensuales (USD)', fontsize=10)
+# Hallazgos
+st.header('Hallazgos')
+st.markdown("""
+**¿Qué analicé?**
+Analicé los datos del conjunto IBM HR Analytics Employee Attrition & Performance sobre los empleados de la organización, considerando su departamento, frecuencia de viajes de negocios, nivel de cargo, ingreso mensual, distancia al trabajo, satisfacción laboral, experiencia total, antigüedad en la empresa, horas extra y rotación. El objetivo es presentar de forma interactiva y comprensible las mismas conclusiones del análisis exploratorio de la Tarea 3 para una audiencia no técnica.
 
-    handles, labels = ax4.get_legend_handles_labels()
-    labels_es = []
-    for label in labels:
-        if label == 'OverTime':
-            labels_es.append('Horas Extra')
-        elif label == 'YearsAtCompany':
-            labels_es.append('Años en la Empresa')
-        elif label == 'Yes':
-            labels_es.append('Sí')
-        elif label == 'No':
-            labels_es.append('No')
-        else:
-            labels_es.append(label)
+**¿Qué encontré?**
+La mayoría de los empleados se ubica en la categoría de viajes ocasionales, el ingreso mensual aumenta conforme sube el nivel del cargo mientras las salidas se concentran en los niveles más bajos y de menor ingreso promedio, la satisfacción laboral varía según la distancia de traslado y la rotación, y las horas extra aparecen en distintos tramos de experiencia y remuneración.
 
-    ax4.legend(
-        handles=handles,
-        labels=labels_es,
-        title='Dimensiones',
-        loc='upper left',
-        bbox_to_anchor=(1.02, 1),
-        borderaxespad=0,
-        frameon=True
-    )
-    fig4.tight_layout()
-    st.pyplot(fig4)
-    plt.close(fig4)
+**¿Qué significa?**
+Las salidas del personal se concentran en perfiles con menores ingresos promedio y en condiciones operativas exigentes como jornadas extendidas o desplazamientos, lo que representa costos de reposición y pérdida de continuidad para la organización.
+
+**¿Qué se recomendaría?**
+Revisar la compensación y las rutas de crecimiento en los niveles con mayor rotación, gestionar la carga de horas extra y viajes frecuentes, y evaluar apoyos o esquemas de flexibilidad según la distancia al lugar de trabajo.
+""")
