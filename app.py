@@ -308,14 +308,85 @@ else:
 st.header('Hallazgos')
 st.markdown("""
 **¿Qué analicé?**
-Analicé los datos del conjunto IBM HR Analytics Employee Attrition & Performance sobre los empleados de la organización, considerando su frecuencia de viajes de negocios, nivel de cargo, ingreso mensual, distancia al trabajo, satisfacción laboral, experiencia total, antigüedad en la empresa, horas extra y rotación. 
+Revisé la información de los trabajadores de la organización (1.470 personas en el registro completo, o el grupo que hayas filtrado a la izquierda) observando su cargo, salario mensual, frecuencia de viajes de trabajo, distancia desde casa, satisfacción con su empleo, años de experiencia y si realizan horas extra, junto con el hecho de que hayan salido de la empresa o continúen en ella.
 
 **¿Qué encontré?**
-La mayoría de los empleados se ubica en la categoría de viajes ocasionales, el ingreso mensual aumenta conforme sube el nivel del cargo mientras las salidas se concentran en los niveles más bajos y de menor ingreso promedio, la satisfacción laboral varía según la distancia de traslado y la rotación, y las horas extra aparecen en distintos tramos de experiencia y remuneración.
+Las personas que dejan la organización suelen tener salarios mensuales más bajos en promedio que quienes se quedan (por ejemplo, en el grupo general el promedio de quienes salen ronda los $4,787 USD al mes frente a unos $6,833 USD en quienes permanecen), y la mayoría de las salidas ocurre en cargos de menor escala salarial. Además, la mayor parte del equipo viaja ocasionalmente, la distancia al trabajo no cambia por sí sola la satisfacción general —aunque quienes se quedan suelen reportar mayor satisfacción— y las horas extra se presentan tanto en perfiles con poca experiencia como en empleados con más años en la empresa.
 
 **¿Qué significa?**
-Las salidas del personal se concentran en perfiles con menores ingresos promedio y en condiciones operativas exigentes como jornadas extendidas o desplazamientos, lo que representa costos de reposición y pérdida de continuidad para la organización.
+Cuando las salidas se concentran en puestos con menor remuneración o con mayor exigencia de jornada, la empresa pierde talento en su operación diaria y asume costos repetitivos de selección, inducción y aprendizaje de nuevos integrantes. Que dos factores aparezcan juntos no significa que uno obligue al otro por sí solo, pero sí marca dónde se acumulan las mayores tensiones laborales.
 
 **¿Qué se recomendaría?**
-Revisar la compensación y las rutas de crecimiento en los niveles con mayor rotación, gestionar la carga de horas extra y viajes frecuentes, y evaluar apoyos o esquemas de flexibilidad según la distancia al lugar de trabajo.
+Conviene revisar los pagos y las oportunidades de ascenso en los cargos iniciales e intermedios donde hay más salidas, vigilar que las horas extra y los viajes frecuentes no se vuelvan crónicos en los mismos equipos y ofrecer esquemas flexibles o de apoyo cuando los traslados o las tareas demanden más esfuerzo.
 """)
+
+col_n1, col_n2 = st.columns(2)
+
+with col_n1:
+    fig_n1, ax_n1 = plt.subplots(figsize=(7, 4.5))
+    sns.set_theme(style="whitegrid")
+    df_nar1 = df_filtrado.copy()
+    df_nar1['Situación del empleado'] = df_nar1['Attrition'].map({'Yes': 'Salió de la empresa', 'No': 'Continúa en la empresa'})
+    promedios_sal = df_nar1.groupby('Situación del empleado', observed=False)['MonthlyIncome'].mean().reset_index()
+
+    sns.barplot(
+        data=promedios_sal,
+        x='Situación del empleado',
+        y='MonthlyIncome',
+        hue='Situación del empleado',
+        legend=False,
+        palette={'Salió de la empresa': '#c0392b', 'Continúa en la empresa': '#1f4e79'},
+        ax=ax_n1
+    )
+    for bar in ax_n1.patches:
+        h = bar.get_height()
+        if pd.notna(h) and h > 0:
+            ax_n1.annotate(
+                f"${h:,.0f}",
+                (bar.get_x() + bar.get_width() / 2, h),
+                ha='center',
+                va='bottom',
+                fontsize=10,
+                xytext=(0, 4),
+                textcoords='offset points'
+            )
+    ax_n1.set_title('Salario mensual promedio según permanencia o salida', fontsize=12, fontweight='bold', pad=12)
+    ax_n1.set_xlabel('Situación laboral')
+    ax_n1.set_ylabel('Salario mensual promedio (USD)')
+    fig_n1.tight_layout()
+    st.pyplot(fig_n1)
+    plt.close(fig_n1)
+
+with col_n2:
+    fig_n2, ax_n2 = plt.subplots(figsize=(7, 4.5))
+    sns.set_theme(style="whitegrid")
+    df_nar2 = df_filtrado.copy()
+    df_nar2['Situación del empleado'] = df_nar2['Attrition'].map({'Yes': 'Salió de la empresa', 'No': 'Continúa en la empresa'})
+    df_nar2['Realiza horas extra'] = df_nar2['OverTime'].map({'Yes': 'Sí hace horas extra', 'No': 'No hace horas extra'})
+
+    sns.countplot(
+        data=df_nar2,
+        x='Realiza horas extra',
+        hue='Situación del empleado',
+        palette={'Salió de la empresa': '#c0392b', 'Continúa en la empresa': '#1f4e79'},
+        ax=ax_n2
+    )
+    for bar in ax_n2.patches:
+        h = bar.get_height()
+        if pd.notna(h) and h > 0:
+            ax_n2.annotate(
+                f"{int(h)}",
+                (bar.get_x() + bar.get_width() / 2, h),
+                ha='center',
+                va='bottom',
+                fontsize=9,
+                xytext=(0, 3),
+                textcoords='offset points'
+            )
+    ax_n2.set_title('Cantidad de personas según horas extra y salida de la empresa', fontsize=12, fontweight='bold', pad=12)
+    ax_n2.set_xlabel('Jornada adicional')
+    ax_n2.set_ylabel('Número de personas')
+    ax_n2.legend(title='Situación laboral', loc='upper right')
+    fig_n2.tight_layout()
+    st.pyplot(fig_n2)
+    plt.close(fig_n2)
