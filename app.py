@@ -317,7 +317,7 @@ Las personas que dejan la organización suelen tener salarios mensuales más baj
 Cuando las salidas se concentran en puestos con menor remuneración o con mayor exigencia de jornada, la empresa pierde talento en su operación diaria y asume costos repetitivos de selección, inducción y aprendizaje de nuevos integrantes. Que dos factores aparezcan juntos no significa que uno obligue al otro por sí solo, pero sí marca dónde se acumulan las mayores tensiones laborales.
 
 **¿Qué se recomendaría?**
-Conviene revisar los pagos y las oportunidades de ascenso en los cargos iniciales e intermedios donde hay más salidas, vigilar que las horas extra y los viajes frecuentes no se vuelvan crónicos en los mismos equipos y ofrecer esquemas flexibles o de apoyo cuando los traslados o las tareas demanden más esfuerzo.
+Se recomienda fortalecer las estrategias de retención en las áreas con mayor rotación, promover oportunidades de desarrollo profesional y monitorear periódicamente indicadores relacionados con satisfacción laboral, crecimiento profesional y permanencia de los empleados. El uso continuo de análisis de datos puede apoyar la toma de decisiones orientadas a mejorar la gestión del talento humano.
 """)
 
 col_n1, col_n2 = st.columns(2)
