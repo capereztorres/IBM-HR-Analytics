@@ -270,55 +270,63 @@ st.markdown(
 
 # Validación estadística (Prueba t de Welch de Tarea 3 - Parte 1)
 st.header('Validación estadística')
+st.header('Comparación salarial entre quienes salen y quienes permanecen')
 
 grupo_yes_total = df[df['Attrition'] == 'Yes']['MonthlyIncome'].dropna()
 grupo_no_total = df[df['Attrition'] == 'No']['MonthlyIncome'].dropna()
 t_stat_total, p_val_total = ttest_ind(grupo_yes_total, grupo_no_total, equal_var=False)
 
-st.subheader('Resultado general del dataset completo (1,470 registros)')
+st.subheader('En toda la empresa (1.470 empleados)')
 st.write(
-    f"**Media Rotación ('Yes', n={len(grupo_yes_total)}):** ${grupo_yes_total.mean():,.2f} | "
-    f"**Media Permanencia ('No', n={len(grupo_no_total)}):** ${grupo_no_total.mean():,.2f} | "
-    f"**Estadístico t:** {t_stat_total:.4f} | "
-    f"**Valor p:** {p_val_total:.4e}"
+    f"**Quienes salieron ({len(grupo_yes_total)} personas):** salario promedio de "
+    f"**${grupo_yes_total.mean():,.2f}** (variación típica de ${grupo_yes_total.std():,.2f}) | "
+    f"**Quienes continúan ({len(grupo_no_total)} personas):** salario promedio de "
+    f"**${grupo_no_total.mean():,.2f}** (variación típica de ${grupo_no_total.std():,.2f})"
 )
 st.write(
-    "Interpretación: En el conjunto completo de empleados, quienes salen de la empresa perciben en "
-    "promedio un ingreso mensual menor ($4,787.09) que quienes permanecen ($6,832.74). Esta "
-    "diferencia muestra una asociación clara entre menor remuneración y mayor rotación, sin que "
-    "por sí sola pruebe una relación de causa y efecto."
+    f"Diferencia relativa (estadístico t): **{t_stat_total:.4f}** | "
+    f"Probabilidad de deberse solo al azar (valor p): **{p_val_total:.4e}**"
+)
+st.write(
+    '¿Qué nos dice esto? En el conjunto completo, quienes dejan la empresa ganan en promedio '
+    'menos al mes ($4,787.09) que quienes se quedan ($6,832.74). Esto muestra una relación clara '
+    'entre menores salarios y mayor salida de personal, sin que por sí sola signifique que el '
+    'salario sea la única razón.'
 )
 
-st.subheader('Comparación según los filtros activos')
+st.subheader('En el grupo filtrado actualmente')
 grupo_yes_filt = df_filtrado[df_filtrado['Attrition'] == 'Yes']['MonthlyIncome'].dropna()
 grupo_no_filt = df_filtrado[df_filtrado['Attrition'] == 'No']['MonthlyIncome'].dropna()
 
 if len(grupo_yes_filt) >= 2 and len(grupo_no_filt) >= 2:
     t_stat_filt, p_val_filt = ttest_ind(grupo_yes_filt, grupo_no_filt, equal_var=False)
     st.write(
-        f"**Media Rotación (filtrado, n={len(grupo_yes_filt)}):** ${grupo_yes_filt.mean():,.2f} | "
-        f"**Media Permanencia (filtrado, n={len(grupo_no_filt)}):** ${grupo_no_filt.mean():,.2f} | "
-        f"**Estadístico t:** {t_stat_filt:.4f} | "
-        f"**Valor p:** {p_val_filt:.4e}"
+        f"**Quienes salieron en este filtro ({len(grupo_yes_filt)} personas):** salario promedio de "
+        f"**${grupo_yes_filt.mean():,.2f}** (variación típica de ${grupo_yes_filt.std():,.2f}) | "
+        f"**Quienes continúan en este filtro ({len(grupo_no_filt)} personas):** salario promedio de "
+        f"**${grupo_no_filt.mean():,.2f}** (variación típica de ${grupo_no_filt.std():,.2f})"
+    )
+    st.write(
+        f"Diferencia relativa (estadístico t): **{t_stat_filt:.4f}** | "
+        f"Probabilidad de deberse solo al azar (valor p): **{p_val_filt:.4e}**"
     )
     if p_val_filt < 0.05:
         st.write(
-            "Interpretación: Dentro del subconjunto filtrado actual se observa una diferencia marcada "
-            "en el ingreso mensual promedio entre quienes salen y quienes permanecen, sin que esto "
-            "implique por sí solo causalidad directa."
+            '¿Qué nos dice esto? Dentro de los filtros elegidos, la diferencia en el salario '
+            'promedio entre quienes salen y quienes permanecen es marcada y difícil de explicar solo '
+            'por casualidad, aunque no demuestra por sí sola una relación de causa y efecto directa.'
         )
     else:
         st.write(
-            "Interpretación: Dentro del subconjunto filtrado actual los ingresos mensuales promedio "
-            "entre quienes salen y quienes permanecen son cercanos y no muestran una diferencia marcada."
+            '¿Qué nos dice esto? Dentro de los filtros elegidos, los salarios promedio de quienes '
+            'salen y quienes continúan son parecidos y no muestran una diferencia marcada.'
         )
 else:
     st.write(
-        "No hay suficientes registros en ambos grupos de rotación ('Yes' y 'No', al menos 2 por grupo) "
-        "dentro del filtro actual para calcular la prueba filtrada. Selecciona 'Todos' en el cargo o "
-        "amplía los rangos numéricos en el panel lateral."
+        'En el filtro actual no hay suficientes personas en ambos grupos (al menos 2 que salieron y '
+        '2 que continúan) para comparar sus salarios. Elige "Todos" en el cargo o amplía los rangos '
+        'en el panel lateral.'
     )
-
 # Hallazgos
 st.header('Hallazgos')
 st.markdown("""
