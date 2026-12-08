@@ -92,8 +92,9 @@ st.header('Visualizaciones')
 
 # 1. Gráfico de Barras - Frecuencia de Viajes de Negocios
 fila1_col1 = st.columns(2)
-fig1, ax1 = plt.subplots(figsize=(10, 6))
-sns.set_theme(style="whitegrid")
+with fila1_col1:
+    fig1, ax1 = plt.subplots(figsize=(10, 6))
+    sns.set_theme(style="whitegrid")
 
 order = df_filtrado['BusinessTravel'].value_counts().index
 sns.countplot(
@@ -144,8 +145,9 @@ st.markdown(
 
 # 2. Gráfico Scatter plot - Relación entre Nivel de Cargo e Ingreso Mensual
 fila1_col2 = st.columns(2)
-fig2, ax2 = plt.subplots(figsize=(10, 6))
-sns.set_theme(style="whitegrid")
+with fila1_col2:
+    fig2, ax2 = plt.subplots(figsize=(10, 6))
+    sns.set_theme(style="whitegrid")
 
 df_temp = df_filtrado.copy()
 df_temp['Rotación'] = df_temp['Attrition'].map({'Yes': 'Sí (Renuncia)', 'No': 'No (Permanencia)'})
@@ -178,8 +180,9 @@ st.markdown(
 )
 # 3. Gráfico de violín - Satisfacción laboral según Distancia al Trabajo y Rotación
 fila2_col1 = st.columns(2)
-fig3, ax3 = plt.subplots(figsize=(10, 6))
-sns.set_theme(style="whitegrid")
+with fila2_col1:
+    fig3, ax3 = plt.subplots(figsize=(10, 6))
+    sns.set_theme(style="whitegrid")
 
 sns.violinplot(
     data=df_filtrado,
@@ -217,8 +220,9 @@ st.markdown(
 
 # 4. Gráfico combinado - Ingresos Mensuales, Experiencia Laboral, Antigüedad y Horas Extra
 fila2_col2 = st.columns(2)
-fig4, ax4 = plt.subplots(figsize=(11, 7))
-sns.set_theme(style="whitegrid")
+with fila2_col2:
+    fig4, ax4 = plt.subplots(figsize=(11, 7))
+    sns.set_theme(style="whitegrid")
 
 sns.scatterplot(
     data=df_filtrado,
