@@ -297,7 +297,7 @@ grupo_yes_total = df[df['Attrition'] == 'Yes']['MonthlyIncome']
 grupo_no_total = df[df['Attrition'] == 'No']['MonthlyIncome']
 t_stat_total, p_val_total = ttest_ind(grupo_yes_total, grupo_no_total, equal_var=False)
 
-st.subheader('Resultado general de la Tarea 3 (Parte 1)')
+st.subheader('Resultado de la prueba estadistica')
 st.write(
     f"**Media Rotación ('Yes'):** ${grupo_yes_total.mean():.2f} | "
     f"**Media Permanencia ('No'):** ${grupo_no_total.mean():.2f} | "
