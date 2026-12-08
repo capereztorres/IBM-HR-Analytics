@@ -90,13 +90,13 @@ st.dataframe(df_filtrado, use_container_width=True)
 # Visualización
 st.header('Visualizaciones')
 
-# 1 y 2 en horizontal (Fila 1)
+# Fila 1: Gráfico 1 (izquierda) y Gráfico 2 (derecha)
 fila1_col1, fila1_col2 = st.columns(2)
 
 # 1. Gráfico de Barras - Frecuencia de Viajes de Negocios
 with fila1_col1:
     fig1, ax1 = plt.subplots(figsize=(7.5, 4.8))
-    sns.set_theme(style="whitegrid")
+    sns.set_theme(style='whitegrid')
 
     order = df_filtrado['BusinessTravel'].value_counts().index
     sns.countplot(
@@ -129,9 +129,9 @@ with fila1_col1:
     }
     ax1.set_xticks(range(len(order)))
     ax1.set_xticklabels([etiquetas_bt.get(c, str(c)) for c in order])
-    ax1.set_title('Distribución de la Frecuencia de Viajes de Negocios (BusinessTravel)', fontsize=12, fontweight='bold', pad=12)
-    ax1.set_xlabel('Categoría de Viaje de Negocios', fontsize=10)
-    ax1.set_ylabel('Cantidad de Empleados', fontsize=10)
+    ax1.set_title('Cantidad de empleados según frecuencia de viajes laborales', fontsize=12, fontweight='bold', pad=12)
+    ax1.set_xlabel('Frecuencia de viajes por trabajo', fontsize=10)
+    ax1.set_ylabel('Cantidad de empleados', fontsize=10)
 
     fig1.tight_layout()
     st.pyplot(fig1)
@@ -146,27 +146,30 @@ with fila1_col1:
 # 2. Gráfico Scatter plot - Relación entre Nivel de Cargo e Ingreso Mensual
 with fila1_col2:
     fig2, ax2 = plt.subplots(figsize=(7.5, 4.8))
-    sns.set_theme(style="whitegrid")
+    sns.set_theme(style='whitegrid')
 
     df_temp = df_filtrado.copy()
-    df_temp['Rotación'] = df_temp['Attrition'].map({'Yes': 'Sí (Renuncia)', 'No': 'No (Permanencia)'})
+    df_temp['Situación laboral'] = df_temp['Attrition'].map({
+        'Yes': 'Salió de la empresa',
+        'No': 'Continúa en la empresa'
+    })
 
     sns.scatterplot(
         data=df_temp,
         x='JobLevel',
         y='MonthlyIncome',
-        hue='Rotación',
-        palette={'Sí (Renuncia)': '#ff5a5f', 'No (Permanencia)': '#1f4e79'},
+        hue='Situación laboral',
+        palette={'Salió de la empresa': '#ff5a5f', 'Continúa en la empresa': '#1f4e79'},
         alpha=0.7,
         s=70,
         edgecolor='w',
         ax=ax2
     )
 
-    ax2.set_title('Relación entre Nivel de Cargo e Ingreso Mensual', fontsize=12, fontweight='bold', pad=12)
-    ax2.set_xlabel('Nivel del Cargo (JobLevel)', fontsize=10)
-    ax2.set_ylabel('Ingreso Mensual en USD (MonthlyIncome)', fontsize=10)
-    ax2.legend(title="Rotación Laboral", loc="upper left", fontsize=9, title_fontsize=9)
+    ax2.set_title('Salario mensual según nivel del cargo y permanencia o salida', fontsize=12, fontweight='bold', pad=12)
+    ax2.set_xlabel('Nivel jerárquico del cargo (1 = inicial, 5 = mayor nivel)', fontsize=10)
+    ax2.set_ylabel('Salario mensual (USD)', fontsize=10)
+    ax2.legend(title='Situación laboral', loc='upper left', fontsize=9, title_fontsize=9)
 
     fig2.tight_layout()
     st.pyplot(fig2)
@@ -178,46 +181,48 @@ with fila1_col2:
         "niveles 1 a 3, mientras que quienes permanecen (azul) se reparten en todos los niveles."
     )
 
-# 3 y 4 en horizontal (Fila 2)
+# Fila 2: Gráfico 3 (izquierda) y Gráfico 4 (derecha)
 fila2_col1, fila2_col2 = st.columns(2)
 
 # 3. Gráfico de violín - Satisfacción laboral según Distancia al Trabajo y Rotación
 with fila2_col1:
     fig3, ax3 = plt.subplots(figsize=(7.5, 4.8))
-    sns.set_theme(style="whitegrid")
+    sns.set_theme(style='whitegrid')
 
     try:
         sns.violinplot(
             data=df_filtrado,
             x='DistanceFromHome_Group',
-            order=['Cercano', 'Moderado', 'Distante', 'Muy Distante'],
+            order=orden_distancia,
             y='JobSatisfaction',
             hue='Attrition',
             hue_order=['Yes', 'No'],
             split=True,
             palette={'Yes': '#7b1113', 'No': '#1f4e79'},
-            inner="quart",
+            inner='quart',
             ax=ax3
         )
-        ax3.set_title('Distribución de satisfación laboral según la Distancia al Trabajo y Rotación', fontsize=12, fontweight='bold', pad=12)
-        ax3.set_xlabel('Distancia al Trabajo (Categorizado)', fontsize=10)
-        ax3.set_ylabel('Satisfacción laboral (JobSatisfaction)', fontsize=10)
+        ax3.set_title('Satisfacción laboral según distancia al trabajo y permanencia o salida', fontsize=12, fontweight='bold', pad=12)
+        ax3.set_xlabel('Distancia desde el hogar al lugar de trabajo', fontsize=10)
+        ax3.set_ylabel('Nivel de satisfacción laboral', fontsize=10)
 
         handles_v, _ = ax3.get_legend_handles_labels()
         if len(handles_v) >= 2:
             ax3.legend(
                 handles_v[:2],
-                ['Sí', 'No'],
-                title='Rotación',
+                ['Salió de la empresa', 'Continúa en la empresa'],
+                title='Situación laboral',
                 loc='upper right',
                 fontsize=9,
                 title_fontsize=9
             )
-
         fig3.tight_layout()
         st.pyplot(fig3)
     except Exception:
-        st.info('Con los filtros actuales no hay suficiente variedad en ambos grupos por distancia para mostrar el violín dividido.')
+        st.info(
+            'Con los filtros actuales no hay suficiente variedad en ambos grupos por distancia '
+            'para mostrar esta comparación dividida.'
+        )
     finally:
         plt.close(fig3)
 
@@ -230,7 +235,7 @@ with fila2_col1:
 # 4. Gráfico combinado - Ingresos Mensuales, Experiencia Laboral, Antigüedad y Horas Extra
 with fila2_col2:
     fig4, ax4 = plt.subplots(figsize=(8, 4.8))
-    sns.set_theme(style="whitegrid")
+    sns.set_theme(style='whitegrid')
 
     sns.scatterplot(
         data=df_filtrado,
@@ -245,18 +250,17 @@ with fila2_col2:
         ax=ax4
     )
 
-    ax4.set_title('Relación entre Ingresos Mensuales, Experiencia Laboral, Antigüedad y Horas Extra', fontsize=12, fontweight='bold', pad=12)
-    ax4.set_xlabel('Años Totales de Experiencia Laboral (TotalWorkingYears)', fontsize=10)
-    ax4.set_ylabel('Ingresos Mensuales (MonthlyIncome)', fontsize=10)
+    ax4.set_title('Salario mensual, experiencia total, horas extra y antigüedad', fontsize=12, fontweight='bold', pad=12)
+    ax4.set_xlabel('Años totales de experiencia laboral', fontsize=10)
+    ax4.set_ylabel('Salario mensual (USD)', fontsize=10)
 
     handles, labels = ax4.get_legend_handles_labels()
-
     labels_es = []
     for label in labels:
         if label == 'OverTime':
-            labels_es.append('Horas Extra')
+            labels_es.append('Realiza horas extra')
         elif label == 'YearsAtCompany':
-            labels_es.append('Años en la Empresa')
+            labels_es.append('Años en la empresa')
         elif label == 'Yes':
             labels_es.append('Sí')
         elif label == 'No':
@@ -267,8 +271,8 @@ with fila2_col2:
     ax4.legend(
         handles=handles,
         labels=labels_es,
-        title="Dimensiones",
-        loc="upper left",
+        title='Detalles',
+        loc='upper left',
         bbox_to_anchor=(1.02, 1),
         borderaxespad=0,
         frameon=True,
