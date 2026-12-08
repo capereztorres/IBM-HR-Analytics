@@ -234,7 +234,7 @@ with fila2_col1:
 
 # 4. Gráfico combinado - Ingresos Mensuales, Experiencia Laboral, Antigüedad y Horas Extra
 with fila2_col2:
-    fig4, ax4 = plt.subplots(figsize=(8, 4.8))
+    fig4, ax4 = plt.subplots(figsize=(7.5, 4.8))
     sns.set_theme(style='whitegrid')
 
     sns.scatterplot(
