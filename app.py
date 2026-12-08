@@ -31,7 +31,7 @@ except ValueError:
 
 # Sidebar - Filtros interactivos (1 variable categórica + 2 variables numéricas del gráfico)
 with st.sidebar:
-    st.header('🔍 Filtros de exploración')
+    st.header('Filtros de exploración')
 
     opciones_rol = ['Todos'] + sorted(df['JobRole'].dropna().unique().tolist())
     rol_sel = st.selectbox('Cargo (JobRole):', opciones_rol)
