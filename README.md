@@ -20,7 +20,7 @@ Al publicarse en la web mediante Streamlit Community Cloud, el tablero facilita 
 ## Enlace al dashboard en línea
 
 Accede directamente a la aplicación publicada en Streamlit Community Cloud:
-[https://TU-USUARIO-O-ORG.streamlit.app](https://TU-USUARIO-O-ORG.streamlit.app)
+[[https://TU-USUARIO-O-ORG.streamlit.app](https://TU-USUARIO-O-ORG.streamlit.app)](https://ibm-hr-analytics-tarea4comunicacionderesultados.streamlit.app)
 
 ## Hallazgos principales del EDA
 
