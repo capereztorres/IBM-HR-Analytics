@@ -77,6 +77,7 @@ st.caption(
 if len(df_filtrado) == 0:
     st.warning('No hay registros para la combinación de filtros seleccionada. Ajusta el cargo o amplía los rangos numéricos.')
     st.stop()
+    
 # Métricas
 st.header('Exploración de datos')
 col1, col2, col3 = st.columns(3)
@@ -270,50 +271,52 @@ st.markdown(
 # Validación estadística (Prueba t de Welch de Tarea 3 - Parte 1)
 st.header('Validación estadística')
 
-grupo_yes_total = df[df['Attrition'] == 'Yes']['MonthlyIncome']
-grupo_no_total = df[df['Attrition'] == 'No']['MonthlyIncome']
+grupo_yes_total = df[df['Attrition'] == 'Yes']['MonthlyIncome'].dropna()
+grupo_no_total = df[df['Attrition'] == 'No']['MonthlyIncome'].dropna()
 t_stat_total, p_val_total = ttest_ind(grupo_yes_total, grupo_no_total, equal_var=False)
 
-st.subheader('Resultado general de la Tarea 3 (Parte 1)')
+st.subheader('Resultado general del dataset completo (1,470 registros)')
 st.write(
-    f"**Media Rotación ('Yes'):** ${grupo_yes_total.mean():.2f} | "
-    f"**Media Permanencia ('No'):** ${grupo_no_total.mean():.2f} | "
+    f"**Media Rotación ('Yes', n={len(grupo_yes_total)}):** ${grupo_yes_total.mean():,.2f} | "
+    f"**Media Permanencia ('No', n={len(grupo_no_total)}):** ${grupo_no_total.mean():,.2f} | "
     f"**Estadístico t:** {t_stat_total:.4f} | "
     f"**Valor p:** {p_val_total:.4e}"
 )
 st.write(
-    "Interpretación en lenguaje claro: En el conjunto general analizado, quienes permanecen en la empresa "
-    "registran un ingreso mensual promedio más alto ($6,832.74) que quienes presentan rotación ($4,787.09). "
-    "Esto muestra una diferencia clara asociada al nivel de ingresos, aunque no significa por sí solo que el "
-    "salario sea la causa única de la salida de los empleados."
+    "Interpretación: En el conjunto completo de empleados, quienes salen de la empresa perciben en "
+    "promedio un ingreso mensual menor ($4,787.09) que quienes permanecen ($6,832.74). Esta "
+    "diferencia muestra una asociación clara entre menor remuneración y mayor rotación, sin que "
+    "por sí sola pruebe una relación de causa y efecto."
 )
 
 st.subheader('Comparación según los filtros activos')
-grupo_yes_filt = df_filtrado[df_filtrado['Attrition'] == 'Yes']['MonthlyIncome']
-grupo_no_filt = df_filtrado[df_filtrado['Attrition'] == 'No']['MonthlyIncome']
+grupo_yes_filt = df_filtrado[df_filtrado['Attrition'] == 'Yes']['MonthlyIncome'].dropna()
+grupo_no_filt = df_filtrado[df_filtrado['Attrition'] == 'No']['MonthlyIncome'].dropna()
 
 if len(grupo_yes_filt) >= 2 and len(grupo_no_filt) >= 2:
     t_stat_filt, p_val_filt = ttest_ind(grupo_yes_filt, grupo_no_filt, equal_var=False)
     st.write(
-        f"**Media Rotación (filtrado):** ${grupo_yes_filt.mean():.2f} | "
-        f"**Media Permanencia (filtrado):** ${grupo_no_filt.mean():.2f} | "
+        f"**Media Rotación (filtrado, n={len(grupo_yes_filt)}):** ${grupo_yes_filt.mean():,.2f} | "
+        f"**Media Permanencia (filtrado, n={len(grupo_no_filt)}):** ${grupo_no_filt.mean():,.2f} | "
         f"**Estadístico t:** {t_stat_filt:.4f} | "
         f"**Valor p:** {p_val_filt:.4e}"
     )
     if p_val_filt < 0.05:
         st.write(
-            "Interpretación en lenguaje claro: Dentro de la selección filtrada actual también se observa una "
-            "diferencia clara en el ingreso mensual promedio entre quienes permanecen y quienes salen de la empresa."
+            "Interpretación: Dentro del subconjunto filtrado actual se observa una diferencia marcada "
+            "en el ingreso mensual promedio entre quienes salen y quienes permanecen, sin que esto "
+            "implique por sí solo causalidad directa."
         )
     else:
         st.write(
-            "Interpretación en lenguaje claro: Dentro de este subgrupo filtrado los ingresos mensuales promedio "
-            "son más cercanos entre ambos grupos y no muestran una brecha tan marcada."
+            "Interpretación: Dentro del subconjunto filtrado actual los ingresos mensuales promedio "
+            "entre quienes salen y quienes permanecen son cercanos y no muestran una diferencia marcada."
         )
 else:
     st.write(
-        "Amplía el rango de ingreso mensual en el panel lateral para contar con suficientes registros en ambos "
-        "grupos y calcular la comparación filtrada."
+        "No hay suficientes registros en ambos grupos de rotación ('Yes' y 'No', al menos 2 por grupo) "
+        "dentro del filtro actual para calcular la prueba filtrada. Selecciona 'Todos' en el cargo o "
+        "amplía los rangos numéricos en el panel lateral."
     )
 
 # Hallazgos
@@ -329,7 +332,7 @@ Las personas que dejan la organización suelen tener salarios mensuales más baj
 Cuando las salidas se concentran en puestos con menor remuneración o con mayor exigencia de jornada, la empresa pierde talento en su operación diaria y asume costos repetitivos de selección, inducción y aprendizaje de nuevos integrantes. Que dos factores aparezcan juntos no significa que uno obligue al otro por sí solo, pero sí marca dónde se acumulan las mayores tensiones laborales.
 
 **¿Qué se recomendaría?**
-Se recomienda fortalecer las estrategias de retención en las áreas con mayor rotación, promover oportunidades de desarrollo profesional y monitorear periódicamente indicadores relacionados con satisfacción laboral, crecimiento profesional y permanencia de los empleados. El uso continuo de análisis de datos puede apoyar la toma de decisiones orientadas a mejorar la gestión del talento humano.
+Conviene revisar los pagos y las oportunidades de ascenso en los cargos iniciales e intermedios donde hay más salidas, vigilar que las horas extra y los viajes frecuentes no se vuelvan recurrentes en los mismos equipos y ofrecer esquemas flexibles o de apoyo cuando los traslados o las tareas demanden más esfuerzo.
 """)
 
 col_n1, col_n2 = st.columns(2)
