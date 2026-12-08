@@ -125,7 +125,7 @@ plt.close(fig1)
 st.markdown(
     "**Conclusión:** La mayoría del personal viaja raramente (1.043 empleados en el total), seguida por quienes "
     "viajan frecuentemente (277) y quienes no viajan (150), lo que refleja que los desplazamientos laborales "
-    "son ocasionales en la mayor parte de la plantilla."
+    "son ocasionales en la mayor parte de la organización."
 )
 
 # 2. Gráfico Scatter plot - Relación entre Nivel de Cargo e Ingreso Mensual
@@ -157,7 +157,7 @@ st.pyplot(fig2)
 plt.close(fig2)
 
 st.markdown(
-    "**Resumen:** El ingreso mensual sube de forma clara a mayor nivel de cargo (del nivel 1 al 5), con "
+    "**Conclusión:** El ingreso mensual sube de forma clara a mayor nivel de cargo (del nivel 1 al 5), con "
     "variación salarial dentro de cada nivel. Las renuncias (rosado) se concentran principalmente en los "
     "niveles 1 a 3, mientras que quienes permanecen (azul) se reparten en todos los niveles."
 )
@@ -194,7 +194,7 @@ st.pyplot(fig3)
 plt.close(fig3)
 
 st.markdown(
-    "**Resumen:** La satisfacción laboral se concentra en los niveles 3 y 4 en todos los grupos de distancia, "
+    "**Conclusión:** La satisfacción laboral se concentra en los niveles 3 y 4 en todos los grupos de distancia, "
     "sin cambios marcados solo por la distancia al hogar. Quienes permanecen suelen concentrarse más en "
     "niveles 3 y 4, mientras que las salidas tienen mayor peso en niveles bajos como 1 y 3."
 )
@@ -250,7 +250,7 @@ st.pyplot(fig4)
 plt.close(fig4)
 
 st.markdown(
-    "**Resumen:** Los ingresos tienden a crecer junto con la experiencia total y la antigüedad en la "
+    "**Conclusión:** Los ingresos tienden a crecer junto con la experiencia total y la antigüedad en la "
     "empresa, mientras que las horas extra aparecen tanto en perfiles de menor experiencia como en "
     "trayectorias más largas, evidenciando dónde se combinan jornadas adicionales y compensación."
 )
@@ -308,7 +308,7 @@ else:
 st.header('Hallazgos')
 st.markdown("""
 **¿Qué analicé?**
-Analicé los datos del conjunto IBM HR Analytics Employee Attrition & Performance sobre los empleados de la organización, considerando su departamento, frecuencia de viajes de negocios, nivel de cargo, ingreso mensual, distancia al trabajo, satisfacción laboral, experiencia total, antigüedad en la empresa, horas extra y rotación. El objetivo es presentar de forma interactiva y comprensible las mismas conclusiones del análisis exploratorio de la Tarea 3 para una audiencia no técnica.
+Analicé los datos del conjunto IBM HR Analytics Employee Attrition & Performance sobre los empleados de la organización, considerando su frecuencia de viajes de negocios, nivel de cargo, ingreso mensual, distancia al trabajo, satisfacción laboral, experiencia total, antigüedad en la empresa, horas extra y rotación. 
 
 **¿Qué encontré?**
 La mayoría de los empleados se ubica en la categoría de viajes ocasionales, el ingreso mensual aumenta conforme sube el nivel del cargo mientras las salidas se concentran en los niveles más bajos y de menor ingreso promedio, la satisfacción laboral varía según la distancia de traslado y la rotación, y las horas extra aparecen en distintos tramos de experiencia y remuneración.
