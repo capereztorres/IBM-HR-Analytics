@@ -29,7 +29,7 @@ except ValueError:
         include_lowest=True
     )
 
-# Sidebar - Filtros interactivos
+# Sidebar - Filtros interactivos (1 variable categórica + 2 variables numéricas del gráfico)
 with st.sidebar:
     st.header('🔍 Filtros de exploración')
 
@@ -46,10 +46,22 @@ with st.sidebar:
         step=500
     )
 
+    min_exp = int(df['TotalWorkingYears'].min())
+    max_exp = int(df['TotalWorkingYears'].max())
+    rango_exp = st.slider(
+        'Años totales de experiencia laboral (TotalWorkingYears):',
+        min_value=min_exp,
+        max_value=max_exp,
+        value=(min_exp, max_exp),
+        step=1
+    )
+
 # Filtrado dinámico según controles del sidebar
 df_filtrado = df[
     (df['MonthlyIncome'] >= rango_ingreso[0]) &
-    (df['MonthlyIncome'] <= rango_ingreso[1])
+    (df['MonthlyIncome'] <= rango_ingreso[1]) &
+    (df['TotalWorkingYears'] >= rango_exp[0]) &
+    (df['TotalWorkingYears'] <= rango_exp[1])
 ].copy()
 
 if rol_sel != 'Todos':
@@ -58,13 +70,13 @@ if rol_sel != 'Todos':
 st.caption(
     f"Filtros activos -> Cargo: **{rol_sel}** | "
     f"Ingreso mensual: **${rango_ingreso[0]:,} a ${rango_ingreso[1]:,} USD** | "
+    f"Experiencia laboral: **{rango_exp[0]} a {rango_exp[1]} años** | "
     f"Registros seleccionados: **{len(df_filtrado)}**"
 )
 
 if len(df_filtrado) == 0:
-    st.warning('No hay registros para la combinación de filtros seleccionada. Ajusta el cargo o amplía el rango de ingreso mensual.')
+    st.warning('No hay registros para la combinación de filtros seleccionada. Ajusta el cargo o amplía los rangos numéricos.')
     st.stop()
-    
 # Métricas
 st.header('Exploración de datos')
 col1, col2, col3 = st.columns(3)
