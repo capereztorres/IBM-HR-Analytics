@@ -3,7 +3,7 @@ Análisis de datos del dataset IBM HR Analytics Employee Attrition &amp; Perform
 
 ## Descripción del proyecto
 
-Este proyecto presenta un panel interactivo desarrollado con Streamlit que traslada el análisis exploratorio de datos (EDA) sobre rotación laboral, remuneración y condiciones de trabajo a una aplicación web en línea. Permite filtrar la información por cargo (`JobRole`) y rango de ingreso mensual (`MonthlyIncome`) para observar en tiempo real métricas clave, tablas de registros, visualizaciones exploratorias, validación estadística de diferencias salariales y una narrativa orientada a la toma de decisiones.
+Este proyecto presenta un panel interactivo desarrollado con Streamlit que traslada el análisis exploratorio de datos (EDA) sobre rotación laboral, remuneración y condiciones de trabajo a una aplicación web en línea. Permite filtrar la información por cargo (JobRole), rango de ingreso mensual (MonthlyIncome) y años totales de experiencia laboral (TotalWorkingYears) para observar en tiempo real métricas clave, tablas de registros, visualizaciones exploratorias, validación estadística de diferencias salariales y una narrativa orientada a la toma de decisiones.
 
 El análisis utiliza el conjunto de datos **IBM HR Analytics Employee Attrition & Performance** (`WA_Fn-UseC_-HR-Employee-Attrition.csv`), compuesto por 1.470 registros de empleados con variables salariales, de jerarquía, de trayectoria y de satisfacción laboral. Se eligió este conjunto de datos porque permite examinar de forma práctica cómo se relacionan la compensación, el nivel de cargo, la distancia al lugar de trabajo, los viajes de negocio y las horas extra con la permanencia o salida del personal.
 
