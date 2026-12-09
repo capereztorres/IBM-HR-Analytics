@@ -13,14 +13,12 @@ Al publicarse en la web mediante Streamlit Community Cloud, el tablero facilita 
 
 ## Captura de pantalla
 
-<img width="1365" height="603" alt="image" src="https://github.com/user-attachments/assets/58b79c62-36c8-459d-b62a-44113cc1cb26" />
+<img width="1365" height="603" alt="image" src="https://github.com/user-attachments/assets/82e94d3d-8e53-407e-8fae-00b191faa65f" />
 
-
-*(Coloca tu captura de pantalla en la carpeta `assets/dashboard_screenshot.png` o ajusta la ruta relativa según la ubicación de tu imagen en el repositorio.)*
 
 ## Enlace al dashboard en línea
 
-Accede directamente a la aplicación publicada en Streamlit Community Cloud:
+Acceso directamente a la aplicación publicada en Streamlit Community Cloud:
 https://ibm-hr-analytics-tarea4comunicacionderesultados.streamlit.app
 
 ## Hallazgos principales del EDA
@@ -35,7 +33,7 @@ https://ibm-hr-analytics-tarea4comunicacionderesultados.streamlit.app
 
 Sigue estos pasos para utilizar y explorar el dashboard directamente en línea:
 
-1. **Abre el enlace del dashboard:** Ingresa a la aplicación publicada en Streamlit Community Cloud ([https://TU-USUARIO-O-ORG.streamlit.app](https://TU-USUARIO-O-ORG.streamlit.app)) desde tu navegador web.
+1. **Abre el enlace del dashboard:** Ingresa a la aplicación publicada en Streamlit Community Cloud https://ibm-hr-analytics-tarea4comunicacionderesultados.streamlit.app/ desde tu navegador web.
 2. **Despliega o ubica el panel lateral (*sidebar*):** En pantallas de escritorio se muestra a la izquierda; en dispositivos móviles o pantallas estrechas, ábrelo desde el botón de flecha (`>`) en la esquina superior izquierda.
 3. **Filtra por cargo (`JobRole`):** Selecciona `"Todos"` para ver la totalidad de los registros disponibles o elige un cargo específico en el menú desplegable.
 4. **Ajusta el rango de ingreso mensual (`MonthlyIncome`):** Desliza los controles del *slider* para delimitar el ingreso mensual mínimo y máximo en USD que deseas analizar.
