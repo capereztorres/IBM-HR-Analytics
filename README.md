@@ -22,7 +22,7 @@ https://ibm-hr-analytics-tarea4comunicacionderesultados.streamlit.app
 ## Hallazgos principales del EDA
 
 * **Salarios y rotación:** Quienes dejan la organización presentan un ingreso mensual promedio inferior al de quienes permanecen ($4,787.09 frente a $6,832.74 en el conjunto general), y las salidas se concentran en los niveles jerárquicos y salariales más bajos.
-* Relación entre nivel de cargo, ingreso y experiencia laboral: El ingreso mensual aumenta junto con el nivel del cargo, los años totales de experiencia y la antigüedad en la empresa —con variaciones según rol, desempeño o jornada—, concentrándose las salidas principalmente en los niveles jerárquicos iniciales e intermedios (1 a 3).
+* **Relación entre nivel de cargo, ingreso y experiencia laboral:** El ingreso mensual aumenta junto con el nivel del cargo, los años totales de experiencia y la antigüedad en la empresa —con variaciones según rol, desempeño o jornada—, concentrándose las salidas principalmente en los niveles jerárquicos iniciales e intermedios (1 a 3).
 * **Frecuencia de viajes de negocios:** La mayoría de los empleados realiza viajes laborales de forma ocasional (*Viaja Raramente*), seguida por grupos de movilidad frecuente y sin viajes.
 * **Satisfacción laboral y distancia al hogar:** La distancia al trabajo no genera diferencias drásticas por sí sola en la satisfacción laboral, pero las personas que permanecen suelen concentrarse en niveles de satisfacción más altos (3 y 4) que quienes rotan.
 * **Jornadas adicionales y trayectoria:** Las horas extra aparecen en distintos tramos de experiencia total y antigüedad en la empresa, lo que exige vigilar cargas de trabajo sostenidas en puestos sensibles.
