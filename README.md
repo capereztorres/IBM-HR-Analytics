@@ -13,8 +13,8 @@ Al publicarse en la web mediante Streamlit Community Cloud, el tablero facilita 
 
 ## Captura de pantalla
 
-![Vista general del dashboard interactivo en Streamlit](<img width="1365" height="603" alt="image" src="https://github.com/user-attachments/assets/4f09aafd-f73c-4002-86e2-e408a8c39401" />
-)
+<img width="1365" height="603" alt="image" src="https://github.com/user-attachments/assets/58b79c62-36c8-459d-b62a-44113cc1cb26" />
+
 
 *(Coloca tu captura de pantalla en la carpeta `assets/dashboard_screenshot.png` o ajusta la ruta relativa según la ubicación de tu imagen en el repositorio.)*
 
