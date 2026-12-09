@@ -41,6 +41,6 @@ Sigue estos pasos para utilizar y explorar el dashboard directamente en línea:
 ## Autoría y datos académicos
 
 * **Estudiante:** Carlos Albeiro Pérez Torres
-* **Curso:** Analítica de Datos / Ciencia de Datos (Tarea 4)
+* **Curso:** Ciencia de Datos y Analitica (Tarea 4)
 * **Universidad:** Universidad Nacional Abierta y a Distancia (UNAD) — CEAD Soatá
 * **Fecha:** 8 de diciembre de 2026
