@@ -1,8 +1,6 @@
 # IBM-HR-Analytics-Employee-Attrition-Performance.
 Análisis de datos del dataset IBM HR Analytics Employee Attrition &amp; Performance.
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://TU-USUARIO-O-ORG.streamlit.app)
-
 ## Descripción del proyecto
 
 Este proyecto presenta un panel interactivo desarrollado con Streamlit que traslada el análisis exploratorio de datos (EDA) sobre rotación laboral, remuneración y condiciones de trabajo a una aplicación web en línea. Permite filtrar la información por cargo (`JobRole`) y rango de ingreso mensual (`MonthlyIncome`) para observar en tiempo real métricas clave, tablas de registros, visualizaciones exploratorias, validación estadística de diferencias salariales y una narrativa orientada a la toma de decisiones.
@@ -24,7 +22,7 @@ https://ibm-hr-analytics-tarea4comunicacionderesultados.streamlit.app
 ## Hallazgos principales del EDA
 
 * **Salarios y rotación:** Quienes dejan la organización presentan un ingreso mensual promedio inferior al de quienes permanecen ($4,787.09 frente a $6,832.74 en el conjunto general), y las salidas se concentran en los niveles jerárquicos y salariales más bajos.
-* **Relación entre nivel de cargo e ingreso:** El ingreso mensual crece de forma marcada a medida que aumenta el nivel del cargo, aunque con variabilidad interna asociada a factores como experiencia, antigüedad, desempeño o rol.
+* Relación entre nivel de cargo, ingreso y experiencia laboral: El ingreso mensual aumenta junto con el nivel del cargo, los años totales de experiencia y la antigüedad en la empresa —con variaciones según rol, desempeño o jornada—, concentrándose las salidas principalmente en los niveles jerárquicos iniciales e intermedios (1 a 3).
 * **Frecuencia de viajes de negocios:** La mayoría de los empleados realiza viajes laborales de forma ocasional (*Viaja Raramente*), seguida por grupos de movilidad frecuente y sin viajes.
 * **Satisfacción laboral y distancia al hogar:** La distancia al trabajo no genera diferencias drásticas por sí sola en la satisfacción laboral, pero las personas que permanecen suelen concentrarse en niveles de satisfacción más altos (3 y 4) que quienes rotan.
 * **Jornadas adicionales y trayectoria:** Las horas extra aparecen en distintos tramos de experiencia total y antigüedad en la empresa, lo que exige vigilar cargas de trabajo sostenidas en puestos sensibles.
