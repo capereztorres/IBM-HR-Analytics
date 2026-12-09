@@ -35,7 +35,8 @@ Sigue estos pasos para utilizar y explorar el dashboard directamente en línea:
 2. **Despliega o ubica el panel lateral (*sidebar*):** En pantallas de escritorio se muestra a la izquierda; en dispositivos móviles o pantallas estrechas, ábrelo desde el botón de flecha (`>`) en la esquina superior izquierda.
 3. **Filtra por cargo (`JobRole`):** Selecciona `"Todos"` para ver la totalidad de los registros disponibles o elige un cargo específico en el menú desplegable.
 4. **Ajusta el rango de ingreso mensual (`MonthlyIncome`):** Desliza los controles del *slider* para delimitar el ingreso mensual mínimo y máximo en USD que deseas analizar.
-5. **Revisa los resultados actualizados en tiempo real:** Observa cómo cambian automáticamente las métricas de resumen, la tabla filtrable de datos, los cuatro gráficos exploratorios, la validación estadística y la narrativa ejecutiva según los filtros activos.
+5. **Ajusta los años totales de experiencia laboral (TotalWorkingYears):** Desliza los controles del slider correspondiente para acotar el rango mínimo y máximo de experiencia acumulada en años que deseas explorar.
+6. **Revisa los resultados actualizados en tiempo real:** Observa cómo cambian automáticamente las métricas de resumen, la tabla filtrable de datos, los cuatro gráficos exploratorios, la validación estadística y la narrativa ejecutiva según los filtros activos.
 
 ## Autoría y datos académicos
 
